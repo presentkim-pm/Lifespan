@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### ♻️ Changes
+- Config values are read with [presentkim/config-reader](https://github.com/presentkim-pm/config-reader): invalid values now log a warning with the full key and fall back to the default
+- `item-lifespan` and `arrow-lifespan` out of range (below 0 or above 0x7fff ticks) are clamped with a warning instead of failing
+
 ## 5.0.0 (2026-11-27)
 
 The Poggit plugin version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x (4.0.0) is kept
