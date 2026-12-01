@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace kim\present\lifespan;
 
 use InvalidArgumentException;
+use kim\present\configreader\ConfigReader;
 use pocketmine\entity\object\ItemEntity;
 use pocketmine\entity\projectile\Arrow;
 use pocketmine\event\entity\EntitySpawnEvent;
@@ -50,19 +51,10 @@ final class Main extends PluginBase implements Listener{
     private int $arrowLifespan = self::ARROW_DEFAULT_LIFESPAN;
 
     protected function onEnable() : void{
-        $config = $this->getConfig();
-        try{
-            $this->setItemLifespan(self::secondsToTicks($config->get("item-lifespan", 300)));
-        }catch(InvalidArgumentException $e){
-            $this->getLogger()->warning("Invalid item-lifespan in config.yml, using the default of 300 seconds: " . $e->getMessage());
-            $this->setItemLifespan(300 * 20);
-        }
-        try{
-            $this->setArrowLifespan(self::secondsToTicks($config->get("arrow-lifespan", 60)));
-        }catch(InvalidArgumentException $e){
-            $this->getLogger()->warning("Invalid arrow-lifespan in config.yml, using the default of 60 seconds: " . $e->getMessage());
-            $this->setArrowLifespan(60 * 20);
-        }
+        $reader = ConfigReader::fromConfig($this->getConfig());
+        $this->setItemLifespan($reader->ticks("item-lifespan", 300, 0, self::MAX_LIFESPAN));
+        $this->setArrowLifespan($reader->ticks("arrow-lifespan", 60, 0, self::MAX_LIFESPAN));
+        $reader->logWarnings($this->getLogger());
 
         $this->getServer()->getPluginManager()->registerEvents($this, $this);
     }
